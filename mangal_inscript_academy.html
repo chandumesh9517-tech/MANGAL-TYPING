@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MANGAL INSCRIPT ACADEMY — Saurabh Yadav</title>
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #111111;
+    --surface-2: #171717;
+    --border: rgba(255, 255, 255, 0.14);
+    --border-strong: rgba(255, 255, 255, 0.32);
+    --text: #f5f5f5;
+    --muted: #9e9e9e;
+    --accent: #ffffff;
+    --ok: #e5e5e5;
+    --err: #ff6b6b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: radial-gradient(circle at 50% 0%, #1c1c1c 0%, #080808 55%, #050505 100%);
+    color: var(--text);
+    font-family: "Segoe UI", "Nirmala UI", "Mangal", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Entry Gate Modal */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(5, 5, 5, 0.96);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+  .gate-card {
+    width: 100%; max-width: 480px;
+    background: linear-gradient(180deg, #161616 0%, #0d0d0d 100%);
+    border: 1px solid var(--border-strong);
+    padding: 34px 30px;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.85);
+  }
+  .brand-kicker {
+    font-size: 10px; letter-spacing: 3.5px; text-transform: uppercase;
+    color: var(--muted); text-align: center; margin-bottom: 8px;
+  }
+  .gate-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px; font-weight: 700; letter-spacing: 2px;
+    text-align: center; color: var(--accent); margin-bottom: 6px;
+  }
+  .gate-sub {
+    text-align: center; font-size: 12px; color: var(--muted);
+    margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px;
+  }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 11px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%; padding: 11px 13px;
+    background: #090909; color: var(--text);
+    border: 1px solid var(--border); font-size: 14px; outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn {
+    padding: 11px 18px; font-size: 12px; letter-spacing: 1.8px;
+    text-transform: uppercase; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: #050505;
+    font-weight: 700; transition: 0.15s ease;
+  }
+  .btn:hover { background: #dcdcdc; border-color: #dcdcdc; }
+  .btn-ghost {
+    background: transparent; color: var(--text); border: 1px solid var(--border-strong);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.08); }
+  .btn-sm { padding: 7px 12px; font-size: 11px; letter-spacing: 1.2px; }
+  .btn-full { width: 100%; margin-top: 6px; }
+
+  /* Sticky Top Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(10, 10, 10, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand-mini { display: flex; flex-direction: column; }
+  .brand-mini strong {
+    font-family: Georgia, serif; letter-spacing: 2px; font-size: 15px; color: #fff;
+  }
+  .brand-mini span { font-size: 10px; letter-spacing: 1.6px; color: var(--muted); text-transform: uppercase; }
+
+  .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .top-controls select {
+    background: #0c0c0c; color: var(--text); border: 1px solid var(--border);
+    padding: 6px 10px; font-size: 12px; max-width: 260px; outline: none;
+  }
+  .timer-pill {
+    display: flex; align-items: center; gap: 14px;
+    border: 1px solid var(--border-strong); background: #0d0d0d;
+    padding: 5px 14px; font-variant-numeric: tabular-nums;
+  }
+  .timer-box { display: flex; flex-direction: column; line-height: 1.1; }
+  .timer-box small { font-size: 9px; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; }
+  .timer-box b { font-size: 16px; color: #fff; }
+  .user-chip {
+    font-size: 12px; color: #e5e5e5; border: 1px solid var(--border);
+    padding: 6px 11px; cursor: pointer; background: #121212;
+  }
+  .tabs { display: flex; gap: 6px; }
+  .tab {
+    padding: 6px 13px; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .tab.active { background: #fff; color: #050505; border-color: #fff; font-weight: 700; }
+
+  /* Workspace */
+  .container { max-width: 1180px; margin: 0 auto; padding: 18px; }
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); padding: 10px 12px;
+  }
+  .stat small { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .stat b { font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+
+  .chapter-meta {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 10px; padding: 10px 14px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .chapter-meta h2 { font-size: 15px; font-weight: 600; color: #fff; }
+  .chapter-meta p { font-size: 12px; color: var(--muted); }
+
+  .passage-box {
+    background: #0d0d0d; border: 1px solid var(--border-strong);
+    padding: 18px; font-size: 22px; line-height: 1.85;
+    max-height: 220px; overflow-y: auto; margin-bottom: 12px;
+    user-select: none; letter-spacing: 0.2px;
+  }
+  .ch-pending { color: #7e7e7e; }
+  .ch-ok { color: #ffffff; }
+  .ch-err { color: #ff6b6b; text-decoration: underline; background: rgba(255,107,107,0.12); }
+  .ch-cur { background: #ffffff; color: #050505; padding: 0 1px; }
+
+  .typing-area {
+    width: 100%; min-height: 110px; padding: 14px 16px;
+    background: #090909; color: #ffffff;
+    border: 1px solid var(--border-strong);
+    font-family: "Nirmala UI", "Mangal", sans-serif;
+    font-size: 21px; line-height: 1.6; outline: none; resize: vertical;
+  }
+  .typing-area:focus { border-color: #fff; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin: 12px 0 16px;
+  }
+  .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .toggle-label {
+    font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border); padding: 6px 10px; background: var(--surface); cursor: pointer;
+  }
+
+  /* Virtual InScript Keyboard */
+  .kbd-wrap {
+    background: var(--surface); border: 1px solid var(--border); padding: 12px;
+  }
+  .kbd-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase;
+  }
+  .kbd-row { display: flex; gap: 5px; justify-content: center; margin-bottom: 5px; flex-wrap: nowrap; }
+  .key {
+    min-width: 44px; height: 42px; padding: 2px 5px;
+    background: #141414; border: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    font-size: 10px; color: var(--muted); position: relative;
+    cursor: pointer; user-select: none;
+  }
+  .key:hover { border-color: var(--border-strong); }
+  .key .en { font-size: 9px; color: #6f6f6f; align-self: flex-start; }
+  .key .hi-s { font-size: 10px; color: #a8a8a8; position: absolute; top: 2px; right: 4px; }
+  .key .hi { font-size: 14px; color: #f0f0f0; font-weight: 600; margin-top: auto; }
+  .key.wide { min-width: 82px; }
+  .key.space { min-width: 260px; }
+  .key.active {
+    background: #ffffff !important; border-color: #ffffff !important; color: #050505 !important;
+  }
+  .key.active .en, .key.active .hi-s, .key.active .hi { color: #050505 !important; }
+
+  /* Game Mode */
+  .game-panel { display: none; }
+  .game-panel.active { display: block; }
+  .tutor-panel.hidden { display: none; }
+  .game-hud {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; margin-bottom: 12px;
+  }
+  .game-stats { display: flex; gap: 20px; font-size: 13px; }
+  .game-stats b { font-size: 18px; color: #fff; margin-left: 5px; }
+  #gameCanvas {
+    width: 100%; height: 390px; display: block;
+    background: #080808; border: 1px solid var(--border-strong);
+  }
+  .game-input-row { display: flex; gap: 10px; margin-top: 12px; }
+  .game-input {
+    flex: 1; padding: 12px 16px; font-size: 20px;
+    background: #0c0c0c; color: #fff; border: 1px solid var(--border-strong); outline: none;
+    font-family: "Nirmala UI", "Mangal", sans-serif;
+  }
+
+  /* Certificate Modal */
+  .cert-sheet {
+    width: 100%; max-width: 820px;
+    background: #ffffff; color: #0b0b0b;
+    border: 10px double #111111;
+    padding: 42px 46px; text-align: center;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.9);
+  }
+  .cert-kicker { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: #444; margin-bottom: 8px; }
+  .cert-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 36px; font-weight: 700; letter-spacing: 3px; color: #000;
+    border-bottom: 2px solid #000; display: inline-block; padding: 0 18px 8px; margin-bottom: 20px;
+  }
+  .cert-line { font-size: 15px; color: #333; margin: 10px 0; }
+  .cert-name {
+    font-family: Georgia, serif; font-size: 32px; font-weight: 700; color: #000;
+    border-bottom: 1px solid #000; display: inline-block; padding: 4px 28px; margin: 8px 0 14px;
+  }
+  .cert-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin: 26px 0; border-top: 1px solid #222; border-bottom: 1px solid #222; padding: 16px 0;
+  }
+  .cert-grid small { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #555; }
+  .cert-grid b { font-size: 22px; color: #000; }
+  .cert-footer {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-top: 32px; font-size: 13px; color: #222;
+  }
+  .sig { border-top: 1px solid #000; padding-top: 6px; min-width: 190px; }
+  .cert-actions { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
+
+  footer {
+    text-align: center; padding: 18px; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: #7a7a7a; border-top: 1px solid var(--border); margin-top: 26px;
+  }
+
+  @media (max-width: 820px) {
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .cert-grid { grid-template-columns: repeat(2, 1fr); }
+    .kbd-wrap { overflow-x: auto; }
+  }
+  @media print {
+    body { background: #fff !important; }
+    .topbar, .container, footer, .cert-actions, #entryModal { display: none !important; }
+    #certModal { position: static !important; background: #fff !important; display: block !important; padding: 0 !important; }
+    .cert-sheet { box-shadow: none !important; max-width: 100% !important; margin: 0 !important; border: 8px double #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ENTRY USER DETAIL GATE (No Roll No.) -->
+<div class="overlay" id="entryModal">
+  <div class="gate-card">
+    <div class="brand-kicker">UP Police ASI (Clerk / Lipik)</div>
+    <h1 class="gate-title">MANGAL INSCRIPT</h1>
+    <div class="gate-sub">Classic Legacy Typing Academy &bull; Developed by Saurabh Yadav</div>
+
+    <div class="field">
+      <label for="candName">Candidate Full Name</label>
+      <input id="candName" type="text" placeholder="Apna poora naam likhein..." value="Saurabh Yadav" />
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label for="entryDuration">Test Duration</label>
+        <select id="entryDuration">
+          <option value="1">1 Minute</option>
+          <option value="2">2 Minutes</option>
+          <option value="5" selected>5 Minutes</option>
+          <option value="10">10 Minutes</option>
+          <option value="15">15 Minutes</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="entryChapter">Starting Chapter</label>
+        <select id="entryChapter"></select>
+      </div>
+    </div>
+    <button class="btn btn-full" id="btnEnterAcademy">Enter Academy</button>
+  </div>
+</div>
+
+<!-- STICKY TOP BAR -->
+<header class="topbar">
+  <div class="brand-mini">
+    <strong>MANGAL INSCRIPT ACADEMY</strong>
+    <span>Developed by Saurabh Yadav</span>
+  </div>
+
+  <div class="top-controls">
+    <div class="tabs">
+      <button class="tab active" id="tabTutor">Chapters</button>
+      <button class="tab" id="tabGame">Typing Game</button>
+    </div>
+
+    <select id="chapterSelect"></select>
+
+    <div class="timer-pill">
+      <div class="timer-box">
+        <small>Elapsed</small>
+        <b id="timeElapsed">00:00</b>
+      </div>
+      <div style="width:1px;height:24px;background:var(--border)"></div>
+      <div class="timer-box">
+        <small>Remaining</small>
+        <b id="timeRemaining">05:00</b>
+      </div>
+    </div>
+
+    <div class="user-chip" id="userChip" title="Change Name / Duration">Saurabh Yadav</div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- TUTOR PANEL -->
+  <section class="tutor-panel" id="tutorPanel">
+    <div class="stats-strip">
+      <div class="stat"><small>Gross WPM</small><b id="stGross">0</b></div>
+      <div class="stat"><small>Net WPM</small><b id="stNet">0</b></div>
+      <div class="stat"><small>Accuracy</small><b id="stAcc">100%</b></div>
+      <div class="stat"><small>Correct</small><b id="stOk">0</b></div>
+      <div class="stat"><small>Errors</small><b id="stErr">0</b></div>
+    </div>
+
+    <div class="chapter-meta">
+      <div>
+        <h2 id="chTitle">Chapter 1</h2>
+        <p id="chHint">Finger Guide</p>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="virtualToggle" checked />
+          Built-in InScript Map
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="bkspToggle" checked />
+          Allow Backspace
+        </label>
+      </div>
+    </div>
+
+    <div class="passage-box" id="passageBox"></div>
+
+    <textarea
+      id="typingInput"
+      class="typing-area"
+      placeholder="Yahan type karna shuru karein... (Timer apne-aap start hoga)"
+      spellcheck="false"
+      autocomplete="off"
+    ></textarea>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="btn btn-ghost btn-sm" id="btnPrevCh">Prev Chapter</button>
+        <button class="btn btn-ghost btn-sm" id="btnNextCh">Next Chapter</button>
+        <button class="btn btn-ghost btn-sm" id="btnRestart">Restart</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn btn-sm" id="btnFinishCert">Finish &amp; View Certificate</button>
+      </div>
+    </div>
+
+    <div class="kbd-wrap">
+      <div class="kbd-head">
+        <span>Mangal InScript Virtual Keyboard</span>
+        <span id="nextKeyHint">Next Key: —</span>
+      </div>
+      <div id="kbdContainer"></div>
+    </div>
+  </section>
+
+  <!-- GAME PANEL (WORD RAIN) -->
+  <section class="game-panel" id="gamePanel">
+    <div class="game-hud">
+      <div class="game-stats">
+        <div>Score <b id="gScore">0</b></div>
+        <div>Streak <b id="gStreak">0</b></div>
+        <div>Level <b id="gLevel">1</b></div>
+        <div>Lives <b id="gLives">3</b></div>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="gVirtualToggle" checked />
+          Built-in InScript Map
+        </label>
+        <button class="btn btn-sm" id="btnStartGame">Start / Restart Game</button>
+      </div>
+    </div>
+
+    <canvas id="gameCanvas" width="1140" height="390"></canvas>
+
+    <div class="game-input-row">
+      <input
+        id="gameInput"
+        class="game-input"
+        placeholder="Girte hue Hindi shabd yahan type karein..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+  </section>
+</main>
+
+<!-- PRINTABLE CERTIFICATE MODAL -->
+<div class="overlay hidden" id="certModal">
+  <div class="cert-sheet">
+    <div class="cert-kicker">UP Police ASI (Clerk / Lipik) &bull; Mangal InScript Proficiency</div>
+    <div class="cert-title">CERTIFICATE</div>
+    <div class="cert-line">This is to proudly certify that</div>
+    <div class="cert-name" id="certName">Saurabh Yadav</div>
+    <div class="cert-line" id="certChapterLine">has completed Chapter 1 — Home Row Practice in Mangal InScript (Unicode)</div>
+
+    <div class="cert-grid">
+      <div><small>Gross WPM</small><b id="cGross">0</b></div>
+      <div><small>Net WPM</small><b id="cNet">0</b></div>
+      <div><small>Accuracy</small><b id="cAcc">0%</b></div>
+      <div><small>Time Taken</small><b id="cTime">00:00</b></div>
+    </div>
+
+    <div class="cert-footer">
+      <div style="text-align:left">
+        <div><strong id="certDate"></strong></div>
+        <div style="font-size:11px;color:#555">Issued in Classic Legacy Edition</div>
+      </div>
+      <div class="sig">
+        <strong>Saurabh Yadav</strong>
+        <div style="font-size:11px;color:#555">Founder &amp; Developer</div>
+      </div>
+    </div>
+
+    <div class="cert-actions">
+      <button class="btn" id="btnPrintCert">Print Certificate</button>
+      <button class="btn btn-ghost" style="color:#000;border-color:#000" id="btnCloseCert">Close</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  MANGAL INSCRIPT ACADEMY &bull; Developed by Saurabh Yadav &bull; Exclusively for UP Police ASI (Clerk / Lipik)
+</footer>
+
+<script>
+(() => {
+  // Complete 40 Progressive Chapters including full-length passages from mangle.pdf
+  const CHAPTERS = [
+    { t: "Ch 01 — Home Row Left Hand", h: "Left Hand: A(ो) S(े) D(्) F(ि) G(ु) | Right Hand rest", p: "चतकरप टचतकर चतकरप टचतकर चतकरप टचतकर तट टच कर पक पर चर कत तक तर चतकरप टचतकर तट टच कर पक पर चर कत तक तर" },
+    { t: "Ch 02 — Home Row Right Hand", h: "Right Hand: H(प) J(र) K(क) L(त) ;(च) '(ट)", p: "कटकर तटकर चटपट तपकर चटकर पटपट कटकर तटकर चटपट तपकर चटकर पटपट पक कर तर चर पर कत तक तट टच" },
+    { t: "Ch 03 — Home Row Both Hands + Matra", h: "Use A(ो), S(े), F(ि), G(ु) with Right Hand keys", p: "टेक टेप चेत चोट कोट चित टिप पिट टिकट चिपट चुप टुक टुकर टिपटिप टेक टेप चेत चोट कोट चित टिप पिट टिकट चिपट चुप" },
+    { t: "Ch 04 — Home Row Half Letters (Halant)", h: "Press D(्) between consonants: क+्+क = क्क", p: "कच्चे पक्के पट्टे कट्टे तप्त रक्त करप्ट कच्चे पक्के पट्टे कट्टे तप्त रक्त करप्ट कटकर चतकर तटकर" },
+    { t: "Ch 05 — Home Row Speed Drill", h: "Keep wrists relaxed, eyes on the screen", p: "चटपट कटकर टेक टेप चोट कोट टिकट चिपट पक्के कट्टे तप्त रक्त टिपटिप चित टिप पिट टुकर चुप" },
+    { t: "Ch 06 — Upper Row Foundation", h: "Keys: Q(ौ) W(ै) E(ा) R(ी) T(ू) Y(ब) U(ह) I(ग) O(द) P(ज) [(ड)", p: "चजच चडच तदत कगक रहर रबर पहर कदर जहर कहर चजच चडच तदत कगक रहर रबर पहर कदर जहर कहर" },
+    { t: "Ch 07 — Upper Row Matra & Words", h: "Focus on Q(ौ) and W(ै) with Left Pinky & Ring", p: "जौहर गौहर दौड़ कौर गौड़ पैर बैर बैज कैच डकैत जौहर गौहर दौड़ कौर गौड़ पैर बैर बैज कैच डकैत" },
+    { t: "Ch 08 — Upper + Home Long Vowel Drill", h: "E(ा) R(ी) T(ू) smooth transitions", p: "राह चाह टाप पाट गाद रात दाग चार चाक पाक रूप कूप जरूर गरूर जूट पूत कपूत जीत कीट दीप पीट पीर कीप हीक गीत" },
+    { t: "Ch 09 — Upper Row Fluency", h: "Combine Home and Upper rows steadily", p: "पापी गीता पपीता पिता गिरी जौहरी डैडी जीजा बीहड़ टिहरी गुज़ारा पेड़ पेड़ा बड़ा दिक्कत गद्दी रद्दी टट्टू कुत्ता पुत्तर" },
+    { t: "Ch 10 — Upper Row Sentences", h: "Full rhythm sentences from mangle.pdf अभ्यास-2", p: "काका को दो जीप की जरूरत है। पपीते के पेड़ को बड़ा करो। बर्बरता की चोट को प्रकट करो। बरगद के पेड़ पर जा चाचा की जीत होगी।" },
+    { t: "Ch 11 — Lower Row Foundation", h: "Keys: X(ं) C(म) V(न) B(व) N(ल) M(स) /(य)", p: "चयच रसर रलर नल वन मन पवन पलक तरल सरल चयच रसर रलर नल वन मन पवन पलक तरल सरल" },
+    { t: "Ch 12 — Lower + Home Words", h: "Keep fingers anchored on A S D F / J K L ;", p: "कवि विनती सवाल सरिता सवार वारिस सनम दीवार मोरनी पलीत चस्का टमटम चम्मच सलाम नीला नीर" },
+    { t: "Ch 13 — Lower Row Extended Words", h: "Focus on N(ल), M(स), C(म), V(न), B(व)", p: "मोल नाम यदि सोनार लड़का सहोदर तिकोना सोना सवेरा यजमान ताकत लालसा लावारिस विराजना चमत्कार मुलाकात तौलना याराना हुजूर पल्ला पन्ना सट्टा पैसा" },
+    { t: "Ch 14 — Anuswar (ं), Comma & Punctuation", h: "X(ं) for bindu, ,(comma), .(danda/dot)", p: "कंस मांस सांस रांची हंसी बांस चंदा नंदन बंदर कलंदर जंगल तंगी कोंपल रेंकना मंगेल जादूगर, सुकरात, मामला, दिक्कत, कच्चा, किंतु, टक्कर गौरव राजाराम कंगन दिल्ली" },
+    { t: "Ch 15 — Combined Conjuncts द्व & द्य", h: "द्व = द+्+व | द्य = द+्+य", p: "विद्वान द्वारा द्वितीय द्वीप द्विज विद्या द्योतक यद्यपि गद्य पद्य विद्यालय जूता लीला तमस पारस चीनी पान तराजू सचमुच मरम्मत सुंदर व्यायाम च्यवन ज्वार पूज्य प्याज महत्ता डाकिया ग्लानि हिंदी गद्दी गद्यम कौमुदी नज़राना रुपया महरूम बवंडर रुस्तम सोना" },
+    { t: "Ch 16 — Full PDF Passage: नंदन वन (Part 1)", h: "mangle.pdf अभ्यास-4 (Complete Paragraph)", p: "किसी नदी के किनारे काल्पनिक नंदन वन की बात सदियों से की जाती रही है, कहानीकारों व विद्वानों द्वारा नंदन वन के बारे में बहुत कहा गया है, हम नंदन वन की कहानी को बच्चों के बीच बहुत लोकप्रिय पाते हैं, कहा जाता है कि वन के नज़दीक बहुत बड़ा बाग है, जिसमें नीम के बहुत सारे पेड़ हैं, पेड़ों की डालियां बहुत मोटी व बड़ी हो चुकी हैं, बच्चे रोज़ सवेरे वहां जा कर पेड़ों को पानी देते हैं, दूसरे बच्चों से मुलाकात करते हैं," },
+    { t: "Ch 17 — Full PDF Passage: नंदन वन (Part 2)", h: "mangle.pdf अभ्यास-4 (Complete Paragraph)", p: "यह कहानी बाल पुस्तकों में बहुत प्रचलित है, वर्तमान में यह वन बच्चों में ज्यादा चर्चित नहीं है, परंतु पुराने ज़माने के बच्चों जोकि बड़े हो चुके हैं, में नंदन वन बहुत प्रिय है, जो बच्चे बड़े हो चुके हैं, वे वर्तमान के बच्चों को नंदन वन के बारे में बतायें, वनों की हरियाली, प्राचीन प्रतीकों की जीवंतता समाज की प्रगति का सूचक है, हर माता-पिता का कर्तव्य है कि वे प्राचीन गौरवमयी प्रतीकों के बारे में बच्चों को बतायें, प्राचीन प्रतीक हमारे पूर्वजों की पहचान हैं, पुरानी बातें बच्चों के मानसिक विकास में मदद करती हैं," },
+    { t: "Ch 18 — Number Row & Hyphen / ऋ", h: "mangle.pdf अभ्यास-5: Hyphen(-) & Ri(=)", p: "दादा-पोता सास-बहू नाना-नानी राहू-केतु कृपा मृग नृप कृपया बृज कृत सृजन डॉक्टर कॉस्ट लॉस्ट हॉस्टेज हॉकी कॉलेज नॉलेज बच्चों की लीला निराली होती है गरीब लोग सोने-चांदी की चमक से महरूम हैं नाव यायावर की पहचान है रुस्तम को यायावर माना गया है यह जहाज सेना की ताकत का विस्तार करेगा डॉक्टर की कृपा से दादा-दादी, नाना-नानी तेज़ ज्वर से बच पाये पीड़ित को बवंडर से बचाने हेतु पैसे की महत्ता वैसी ही है, जैसे प्यासे को प्यास से निजात दिलाने हेतु मटके के पानी की" },
+    { t: "Ch 19 — Shift Home Row: Vowels", h: "Use opposite hand Shift key smoothly", p: "ओम ओमान ओज ओखली ओजस्वी एक एम एल अहसान अहसास असम अजगर अकबर अचकन अनाम इक इकबार इतवार इकलौता इकबाल इल्म इलाका उल्का उल्टा उच्च उलेमा उल्लू उन्माद" },
+    { t: "Ch 20 — Shift Home Row: Consonants", h: "Shift + H(फ) K(ख) L(थ) ;(छ) '(ठ)", p: "फल फायदा फासला फालतू फसल फैसला खाल खील खाकी अखरोट अखबार खिलाफ थाल थान थैला थकान कथा हाथ छाप छाल छैला अच्छा छप्पन छलनी ठेला ठेठ ठोकर उठना कठिन ठगना" },
+    { t: "Ch 21 — Shift Home Row Sentences", h: "mangle.pdf अभ्यास-6 sentences", p: "ओखली का संबंध माखनचोर, नटखट, गोपाल से है। नंद के ओजस्वी लाल का सिर्फ अहसास ही मन को सुख प्रदान करता है। बलराम उन्हें प्यार से कान्हा कहकर पुकारते थे। गोपियां उनकी मां को उनके खिलाफ कठिन फैसले लेने पर मजबूर करती थीं।" },
+    { t: "Ch 22 — Shift Upper Row: Vowels", h: "Shift + Q(औ) W(ऐ) E(आ) R(ई) T(ऊ)", p: "और औरत औसत औचक औजार औपचारिक ऐसा ऐनक ऐतबार आह आस आलू आम आकाश आटा आदत ईख कई कोई कताई लड़ाई पाई चारपाई ऊखल ऊपर ऊंट ऊन जनेऊ खड़ाऊं" },
+    { t: "Ch 23 — Shift Upper Row: Consonants", h: "Shift + Y(भ) I(घ) O(ध) P(झ) [(ढ)", p: "भगवान भयानक भाग्य भालू अभ्यास भूल घर घटा घंटी घेराव धाक धागा धमाका उधार धोनी झंडा झाल झांसा झंकार ढक्कन ढोल पढ़ चढ़ाई ठेला घटना ईशान ऊसर अभ्युदय कथ्य भावना" },
+    { t: "Ch 24 — Shift Conjunct द्ध Drill", h: "द्ध = द + ् + ध", p: "सिद्ध अवरुद्ध बुद्ध युद्ध शुद्ध विरुद्ध क्रुद्ध प्रबुद्ध प्रसिद्ध सिद्ध अवरुद्ध बुद्ध युद्ध शुद्ध विरुद्ध क्रुद्ध प्रबुद्ध प्रसिद्ध" },
+    { t: "Ch 25 — Full PDF Passage: बापू जी का आह्वान", h: "mangle.pdf अभ्यास-7 (Complete Passage)", p: "बापू जी का आह्वान अंग्रेजी हुकूमत की चूलें हिलाने के लिए काफी होता था, गांधी जी का मानना था कि कोई भी लड़ाई चारपाई पर बैठकर नहीं लड़ी जा सकती, खड़ाऊं पहनकर डांडी यात्रा करना कोई आसान कार्य नहीं है, परंतु किसी न किसी को तो आगे बढ़ना ही होगा, अभ्युदय के लिए झंडा लेकर ढोल पीटना काफी नहीं होगा, उन्होंने सत्य और अहिंसा के पथ पर चलकर आज़ादी हासिल करने की ठानी और विजयी हुए, वे अपने जीवन की सारी लड़ाइयां इसी मंत्र के सहारे जीतते रहे, उनका सत्य और अहिंसा का पाठ आज भी उतना ही प्रासंगिक है।" },
+    { t: "Ch 26 — Shift Lower Row: श, ष, ण, चंद्रबिंदु", h: "Shift + M(श) ,(ष) C(ण) X(ँ)", p: "माँ चाँद माँद शक यश शशि हशीश राशि शहर विष विषय मनुष्य भाषा शिष्य भविष्य षटकोण माँ चाँद माँद शक यश शशि हशीश राशि शहर विष विषय मनुष्य भाषा शिष्य भविष्य षटकोण" },
+    { t: "Ch 27 — Full PDF Passage: अर्जुन और कृष्ण", h: "mangle.pdf अभ्यास-8 (Complete Passage)", p: "रणभेरी बजी। अर्जुन रथ पर सवार होकर युद्धभूमि में पहुँचे। अपने निकट संबंधियों को सामने खड़ा पाया। उन्होंने अपना हथियार डाल दिया और युद्ध में भाग लेने से मना कर दिया। कृष्ण ने समझाया – हे अर्जुन, यह शरीर नश्वर है और आत्मा शाश्वत। भविष्य की चिंता मत करो, वर्तमान के बारे में सोचो। मनुष्य अपने भाग्य का निर्माता खुद है। वर्तमान ही भविष्य की नींव है, इस सांसारिक मोह को त्याग दो। अन्य योद्धा यह समझ नहीं पा रहे थे कि दोनों के बीच क्या द्वंद्व चल रहा है।" },
+    { t: "Ch 28 — रकार (प्र, क्र) Mastery", h: "mangle.pdf अभ्यास-9: प+्+र or 3 key", p: "क्रम प्रधान प्राण ग्रहण स्रोत प्रचार प्रसार ट्रक ट्राम राष्ट्र ड्रम ड्राफ्ट क्रम प्रधान प्राण ग्रहण स्रोत प्रचार प्रसार ट्रक ट्राम राष्ट्र ड्रम ड्राफ्ट" },
+    { t: "Ch 29 — रेफ (कर्म, धर्म) Mastery", h: "mangle.pdf अभ्यास-9: र+् before letter", p: "फर्क तर्क गर्त अंतर्गत गर्व पर्व दर्पण कर्म धर्म वर्ष मार्ग कार्य सूर्य पूर्ण वर्ग अर्थ स्वर्ग फर्क तर्क गर्त अंतर्गत गर्व पर्व दर्पण" },
+    { t: "Ch 30 — ज्ञ, त्र, क्ष, श्र Mastery", h: "Shift + 5(ज्ञ) 6(त्र) 7(क्ष) 8(श्र)", p: "ज्ञान अज्ञान आज्ञा अज्ञात प्राज्ञ जिज्ञासु सत्र त्रास नेत्र चरित्र त्रिलोक त्रिकोण त्रुटि कक्ष चक्षु भिक्षा अक्षर क्षमा अक्षत श्री श्राफ श्रीफल श्रीमान श्रीमती आश्रम श्रमिक श्राप" },
+    { t: "Ch 31 — विसर्ग (ः), ऋ & ऑ Words", h: "Shift + - (ः), = (ऋ), ` (ऑ)", p: "साधारणतः स्वतः अतः अन्ततः पुनः निःसंदेह ऋषि ऋतु ऋतिक ऋण उऋण ऋग्वेद ऑन ऑफीसर ऑल ऑड ऑक ऑर्डर" },
+    { t: "Ch 32 — Matra Order in Conjuncts", h: "Type full conjunct first, then ि matra", p: "अवन्ति निश्चित स्थिर स्थिति उपस्थिति परिस्थिति भक्ति शक्ति मुक्ति व्यक्ति शक्तिशाली व्यवस्थित प्रतिष्ठित" },
+    { t: "Ch 33 — Official Letter Vocabulary", h: "Common UP Police ASI / Clerk terms", p: "महोदय, सादर सूचित करना है कि कार्यालय में सभी अभिलेखों का सत्यापन नियमानुसार पूर्ण किया जा रहा है। कृपया आवश्यक पत्रावली समय पर प्रस्तुत करने का कष्ट करें।" },
+    { t: "Ch 34 — Office Order Speed Drill", h: "Maintain 95%+ accuracy on formal Hindi", p: "जिला मुख्यालय से प्राप्त निर्देशों के क्रम में समस्त कर्मचारियों को सूचित किया जाता है कि उपस्थिति पंजिका में प्रतिदिन प्रातः समय पर हस्ताक्षर करना अनिवार्य है।" },
+    { t: "Ch 35 — Mixed Numbers & Punctuation", h: "Exam formatting accuracy drill", p: "दिनांक 25-12-2026 को कुल 48 अभ्यर्थियों ने परीक्षा में भाग लिया। इनमें से 36 अभ्यर्थी अगले चरण के लिए सफल घोषित किए गए।" },
+    { t: "Ch 36 — ASI Speed Passage 01 (Education)", h: "Full Exam Mode — Steady Pace", p: "शिक्षा केवल पुस्तकीय ज्ञान का संचय नहीं है, बल्कि यह व्यक्ति के चरित्र, विवेक और सामाजिक उत्तरदायित्व के निर्माण की प्रक्रिया है। एक शिक्षित नागरिक ही अपने अधिकारों के साथ कर्तव्यों का सही निर्वहन कर सकता है।" },
+    { t: "Ch 37 — ASI Speed Passage 02 (Technology)", h: "Full Exam Mode — High Accuracy", p: "आधुनिक युग में कंप्यूटर और सूचना प्रौद्योगिकी ने सरकारी कार्यों में पारदर्शिता और गति लाने का महत्वपूर्ण कार्य किया है। आज सभी प्रमुख अभिलेख डिजिटल रूप में सुरक्षित रखे जा रहे हैं।" },
+    { t: "Ch 38 — ASI Speed Passage 03 (Discipline)", h: "Full Exam Mode — Focus & Rhythm", p: "अनुशासन सफलता की प्रथम सीढ़ी है। जो व्यक्ति समय का मूल्य समझता है और अपने लक्ष्य के प्रति निरंतर समर्पित रहता है, वह कठिन से कठिन परिस्थितियों में भी विजय प्राप्त करता है।" },
+    { t: "Ch 39 — ASI Speed Passage 04 (Administration)", h: "Full Exam Mode — Legal & Official Tone", p: "पुलिस प्रशासन का प्रमुख उद्देश्य समाज में कानून व्यवस्था बनाए रखना और प्रत्येक नागरिक को सुरक्षा का विश्वास दिलाना है। कर्तव्यनिष्ठा और संवेदनशीलता से किया गया कार्य जनता का विश्वास जीतता है।" },
+    { t: "Ch 40 — ASI Final Mastery Passage", h: "Final Certification Passage — Full Speed", p: "सफलता उन्हीं को मिलती है जो निरंतर अभ्यास करते हैं और अपनी गलतियों से सीखकर आगे बढ़ते हैं। इनस्क्रिप्ट कुँजीपटल की वैज्ञानिक बनावट के कारण इसे सीखना और इस पर उच्च गति प्राप्त करना अत्यंत सरल है। आज का यह प्रयास आपके उज्ज्वल भविष्य की मजबूत नींव है।" }
+  ];
+
+  // Built-in Mangal InScript Virtual Map
+  const INSCRIPT = {
+    '`':'ॉ','~':'ऑ','1':'1','!':'ऍ','2':'2','@':'ॅ','3':'3','#':'्र','4':'4','$':'र्','5':'5','%':'ज्ञ','6':'6','^':'त्र','7':'7','&':'क्ष','8':'8','*':'श्र','9':'9','(':'(',')':')','0':'0','-':'-','_':'ः','=':'ृ','+':'ऋ',
+    'q':'ौ','Q':'औ','w':'ै','W':'ऐ','e':'ा','E':'आ','r':'ी','R':'ई','t':'ू','T':'ऊ','y':'ब','Y':'भ','u':'ह','U':'ङ','i':'ग','I':'घ','o':'द','O':'ध','p':'ज','P':'झ','[':'ड','{':'ढ',']':'़','}':'ञ',
+    'a':'ो','A':'ओ','s':'े','S':'ए','d':'्','D':'अ','f':'ि','F':'इ','g':'ु','G':'उ','h':'प','H':'फ','j':'र','J':'ऱ','k':'क','K':'ख','l':'त','L':'थ',';':'च',':':'छ','\'':'ट','"':'ठ',
+    'z':'े','Z':'ऍ','x':'ं','X':'ँ','c':'म','C':'ण','v':'न','V':'ऩ','b':'व','B':'ऴ','n':'ल','N':'ळ','m':'स','M':'श',',':',','<':'ष','.':'.','>':'।','/':'य','?':'?'
+  };
+
+  const KBD_ROWS = [
+    [['`','ॉ','ऑ'],['1','1','ऍ'],['2','2','ॅ'],['3','3','्र'],['4','4','र्'],['5','5','ज्ञ'],['6','6','त्र'],['7','7','क्ष'],['8','8','श्र'],['9','9','('],['0','0',')'],['-','-','ः'],['=','ृ','ऋ']],
+    [['q','ौ','औ'],['w','ै','ऐ'],['e','ा','आ'],['r','ी','ई'],['t','ू','ऊ'],['y','ब','भ'],['u','ह','ङ'],['i','ग','घ'],['o','द','ध'],['p','ज','झ'],['[','ड','ढ'],[']','़','ञ']],
+    [['a','ो','ओ'],['s','े','ए'],['d','्','अ'],['f','ि','इ'],['g','ु','उ'],['h','प','फ'],['j','र','ऱ'],['k','क','ख'],['l','त','थ'],[';','च','छ'],["'",'ट','ठ']],
+    [['x','ं','ँ'],['c','म','ण'],['v','न','ऩ'],['b','व','ऴ'],['n','ल','ळ'],['m','स','श'],[',',',','ष'],['.','.','।'],['/','य','?']]
+  ];
+
+  const GAME_WORDS = ["कर","तक","पर","चटपट","रबर","पहरा","गौहर","कौर","राह","चाह","रात","रूप","जीत","गीत","पपीता","पेड़","नल","वन","मन","पवन","कवि","सवाल","सरिता","दीवार","मोरनी","नीर","सोना","ताकत","सुंदर","विद्या","हिंदी","रुपया","कृपा","डॉक्टर","ओम","अकबर","फसल","खाल","हाथ","औरत","आकाश","ईख","भगवान","घर","झंडा","बुद्ध","युद्ध","अर्जुन","कृष्ण","कर्म","धर्म","ज्ञान","सत्र","क्षमा","श्री","ऋषि","निश्चित","भविष्य","आत्मा","प्रगति","नंदन"];
+
+  let state = {
+    name: "Saurabh Yadav",
+    durationMin: 5,
+    chapterIdx: 0,
+    started: false,
+    elapsedSec: 0,
+    timerId: null
+  };
+
+  const el = (id) => document.getElementById(id);
+
+  function initSelectors() {
+    const opts = CHAPTERS.map((c, i) => `<option value="${i}">${c.t}</option>`).join('');
+    el('entryChapter').innerHTML = opts;
+    el('chapterSelect').innerHTML = opts;
+  }
+
+  function buildKeyboard() {
+    let html = '';
+    KBD_ROWS.forEach((row) => {
+      html += '<div class="kbd-row">';
+      row.forEach(([en, lo, hi]) => {
+        html += `<div class="key" data-lo="${lo}" data-hi="${hi}" data-en="${en}">
+          <span class="en">${en.toUpperCase()}</span>
+          <span class="hi-s">${hi}</span>
+          <span class="hi">${lo}</span>
+        </div>`;
+      });
+      html += '</div>';
+    });
+    html += `<div class="kbd-row"><div class="key space" data-lo=" " data-hi=" "><span class="hi">SPACE</span></div></div>`;
+    el('kbdContainer').innerHTML = html;
+  }
+
+  function highlightNextKey(targetChar) {
+    document.querySelectorAll('.key.active').forEach(k => k.classList.remove('active'));
+    if (!targetChar) { el('nextKeyHint').textContent = 'Next Key: Done'; return; }
+    let found = null;
+    document.querySelectorAll('.key').forEach(k => {
+      if (k.dataset.lo === targetChar || k.dataset.hi === targetChar) found = k;
+    });
+    if (found) {
+      found.classList.add('active');
+      const isShift = found.dataset.hi === targetChar && found.dataset.lo !== targetChar;
+      el('nextKeyHint').textContent = `Next: ${targetChar} (${isShift ? 'Shift + ' : ''}${found.dataset.en ? found.dataset.en.toUpperCase() : 'SPACE'})`;
+    } else {
+      el('nextKeyHint').textContent = `Next: ${targetChar}`;
+    }
+  }
+
+  function openEntryModal() {
+    el('candName').value = state.name;
+    el('entryDuration').value = state.durationMin;
+    el('entryChapter').value = state.chapterIdx;
+    el('entryModal').classList.remove('hidden');
+  }
+
+  function enterAcademy() {
+    const n = el('candName').value.trim();
+    state.name = n || "Candidate";
+    state.durationMin = parseInt(el('entryDuration').value, 10) || 5;
+    state.chapterIdx = parseInt(el('entryChapter').value, 10) || 0;
+    el('userChip').textContent = state.name;
+    el('chapterSelect').value = state.chapterIdx;
+    el('entryModal').classList.add('hidden');
+    resetSession();
+  }
+
+  function selectChapter(idx) {
+    state.chapterIdx = parseInt(idx, 10) || 0;
+    resetSession();
+  }
+  function prevChapter() { if (state.chapterIdx > 0) selectChapter(state.chapterIdx - 1); }
+  function nextChapter() { if (state.chapterIdx < CHAPTERS.length - 1) selectChapter(state.chapterIdx + 1); }
+
+  function fmt(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function resetSession() {
+    clearInterval(state.timerId);
+    state.started = false;
+    state.elapsedSec = 0;
+    el('timeElapsed').textContent = '00:00';
+    el('timeRemaining').textContent = fmt(state.durationMin * 60);
+    el('typingInput').value = '';
+    el('chapterSelect').value = state.chapterIdx;
+    const ch = CHAPTERS[state.chapterIdx];
+    el('chTitle').textContent = ch.t;
+    el('chHint').textContent = ch.h;
+    renderPassage('');
+    updateStats('');
+  }
+
+  function startTimer() {
+    if (state.started) return;
+    state.started = true;
+    const total = state.durationMin * 60;
+    state.timerId = setInterval(() => {
+      state.elapsedSec++;
+      el('timeElapsed').textContent = fmt(state.elapsedSec);
+      el('timeRemaining').textContent = fmt(Math.max(0, total - state.elapsedSec));
+      updateStats(el('typingInput').value);
+      if (state.elapsedSec >= total) {
+        finishAndCertificate();
+      }
+    }, 1000);
+  }
+
+  function renderPassage(typed) {
+    const target = CHAPTERS[state.chapterIdx].p;
+    let out = '';
+    for (let i = 0; i < target.length; i++) {
+      const ch = target[i];
+      if (i < typed.length) {
+        out += `<span class="${typed[i] === ch ? 'ch-ok' : 'ch-err'}">${ch}</span>`;
+      } else if (i === typed.length) {
+        out += `<span class="ch-cur">${ch}</span>`;
+      } else {
+        out += `<span class="ch-pending">${ch}</span>`;
+      }
+    }
+    el('passageBox').innerHTML = out;
+    highlightNextKey(target[typed.length] || null);
+  }
+
+  function updateStats(typed) {
+    const target = CHAPTERS[state.chapterIdx].p;
+    let ok = 0, err = 0;
+    for (let i = 0; i < typed.length; i++) {
+      if (typed[i] === target[i]) ok++; else err++;
+    }
+    const mins = Math.max(state.elapsedSec / 60, 1 / 60);
+    const gross = Math.round((typed.length / 5) / mins);
+    const net = Math.max(0, Math.round(((ok) / 5) / mins));
+    const acc = typed.length ? Math.round((ok / typed.length) * 100) : 100;
+
+    el('stGross').textContent = state.started ? gross : 0;
+    el('stNet').textContent = state.started ? net : 0;
+    el('stAcc').textContent = `${acc}%`;
+    el('stOk').textContent = ok;
+    el('stErr').textContent = err;
+    return { gross, net, acc, ok, err };
+  }
+
+  // Virtual InScript Typing Handler
+  function attachInscript(inputEl, toggleEl, onAfter) {
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.target.id === 'typingInput' && e.key === 'Backspace' && !el('bkspToggle').checked) {
+        e.preventDefault();
+        return;
+      }
+      if (!toggleEl.checked || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key.length === 1 && INSCRIPT[e.key]) {
+        e.preventDefault();
+        const s = inputEl.selectionStart;
+        const en = inputEl.selectionEnd;
+        const v = inputEl.value;
+        inputEl.value = v.slice(0, s) + INSCRIPT[e.key] + v.slice(en);
+        inputEl.selectionStart = inputEl.selectionEnd = s + INSCRIPT[e.key].length;
+        if (onAfter) onAfter();
+      }
+    });
+  }
+
+  attachInscript(el('typingInput'), el('virtualToggle'), () => {
+    startTimer();
+    const val = el('typingInput').value;
+    renderPassage(val);
+    updateStats(val);
+    if (val.length >= CHAPTERS[state.chapterIdx].p.length) finishAndCertificate();
+  });
+
+  el('typingInput').addEventListener('input', () => {
+    startTimer();
+    const val = el('typingInput').value;
+    renderPassage(val);
+    updateStats(val);
+  });
+
+  function finishAndCertificate() {
+    clearInterval(state.timerId);
+    const s = updateStats(el('typingInput').value);
+    el('certName').textContent = state.name;
+    el('certChapterLine').textContent = `has completed ${CHAPTERS[state.chapterIdx].t} in Mangal InScript (Unicode)`;
+    el('cGross').textContent = s.gross;
+    el('cNet').textContent = s.net;
+    el('cAcc').textContent = `${s.acc}%`;
+    el('cTime').textContent = fmt(state.elapsedSec);
+    el('certDate').textContent = new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    el('certModal').classList.remove('hidden');
+  }
+  function closeCertModal() { el('certModal').classList.add('hidden'); }
+
+  // Mode Switching
+  function switchMode(mode) {
+    el('tabTutor').classList.toggle('active', mode === 'tutor');
+    el('tabGame').classList.toggle('active', mode === 'game');
+    el('tutorPanel').classList.toggle('hidden', mode !== 'tutor');
+    el('gamePanel').classList.toggle('active', mode === 'game');
+    if (mode === 'game') startGame(); else stopGame();
+  }
+
+  // WORD RAIN TYPING GAME (Classic Black & White)
+  let g = { raf: null, words: [], score: 0, streak: 0, level: 1, lives: 3, lastSpawn: 0, running: false };
+  const canvas = el('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function startGame() {
+    stopGame();
+    g = { raf: null, words: [], score: 0, streak: 0, level: 1, lives: 3, lastSpawn: 0, running: true };
+    el('gScore').textContent = 0; el('gStreak').textContent = 0; el('gLevel').textContent = 1; el('gLives').textContent = 3;
+    el('gameInput').value = '';
+    el('gameInput').focus();
+    g.raf = requestAnimationFrame(gameLoop);
+  }
+  function stopGame() { g.running = false; if (g.raf) cancelAnimationFrame(g.raf); }
+
+  function gameLoop(ts) {
+    if (!g.running) return;
+    ctx.fillStyle = '#080808';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    for (let y = 0; y < canvas.height; y += 45) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    const spawnDelay = Math.max(950, 2300 - g.level * 180);
+    if (ts - g.lastSpawn > spawnDelay) {
+      const text = GAME_WORDS[Math.floor(Math.random() * GAME_WORDS.length)];
+      g.words.push({ text, x: 80 + Math.random() * (canvas.width - 180), y: 24, v: 0.45 + g.level * 0.12 });
+      g.lastSpawn = ts;
+    }
+
+    ctx.font = 'bold 24px "Nirmala UI", "Mangal", sans-serif';
+    ctx.textAlign = 'center';
+    const cur = el('gameInput').value.trim();
+
+    for (let i = g.words.length - 1; i >= 0; i--) {
+      const w = g.words[i];
+      w.y += w.v;
+      const match = cur && w.text.startsWith(cur);
+      ctx.fillStyle = match ? '#ffffff' : 'rgba(255,255,255,0.72)';
+      ctx.fillText(w.text, w.x, w.y);
+
+      if (w.y > canvas.height - 14) {
+        g.words.splice(i, 1);
+        g.lives--;
+        g.streak = 0;
+        el('gLives').textContent = g.lives;
+        el('gStreak').textContent = 0;
+        if (g.lives <= 0) {
+          g.running = false;
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 34px Georgia, serif';
+          ctx.fillText('GAME OVER — SCORE: ' + g.score, canvas.width / 2, canvas.height / 2);
+          return;
+        }
+      }
+    }
+    g.raf = requestAnimationFrame(gameLoop);
+  }
+
+  function checkGameWord() {
+    const val = el('gameInput').value.trim();
+    const idx = g.words.findIndex(w => w.text === val);
+    if (idx !== -1) {
+      g.words.splice(idx, 1);
+      g.score += 10 + g.streak * 2;
+      g.streak++;
+      g.level = 1 + Math.floor(g.score / 80);
+      el('gScore').textContent = g.score;
+      el('gStreak').textContent = g.streak;
+      el('gLevel').textContent = g.level;
+      el('gameInput').value = '';
+    }
+  }
+
+  attachInscript(el('gameInput'), el('gVirtualToggle'), checkGameWord);
+  el('gameInput').addEventListener('input', checkGameWord);
+
+  // Event Bindings
+  el('btnEnterAcademy').addEventListener('click', enterAcademy);
+  el('userChip').addEventListener('click', openEntryModal);
+  el('tabTutor').addEventListener('click', () => switchMode('tutor'));
+  el('tabGame').addEventListener('click', () => switchMode('game'));
+  el('chapterSelect').addEventListener('change', (e) => selectChapter(e.target.value));
+  el('btnPrevCh').addEventListener('click', prevChapter);
+  el('btnNextCh').addEventListener('click', nextChapter);
+  el('btnRestart').addEventListener('click', resetSession);
+  el('btnFinishCert').addEventListener('click', finishAndCertificate);
+  el('btnStartGame').addEventListener('click', startGame);
+  el('btnPrintCert').addEventListener('click', () => window.print());
+  el('btnCloseCert').addEventListener('click', closeCertModal);
+
+  initSelectors();
+  buildKeyboard();
+  resetSession();
+})();
+</script>
+</body>
+</html>
